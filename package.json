@@ -1,0 +1,21 @@
+{
+  "name": "catalogue",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "An editorial-style catalogue server for PDFs and images, scanning a read-only volume.",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:server": "node server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}
