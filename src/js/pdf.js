@@ -1,8 +1,5 @@
 // Renders the first page of a PDF to a data URL for use as a cover image.
-import * as pdfjsLib from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+import pdfjsLib from "./pdfjs.js";
 
 const cache = new Map();
 

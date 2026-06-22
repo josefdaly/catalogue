@@ -407,12 +407,62 @@ body {
   font-size: clamp(1.1rem, 2.5vw, 1.6rem);
   font-weight: 400;
   margin: 0;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* PDF page indicator + zoom, centered in the bar. */
+.lightbox__pager {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lightbox__pager[hidden] {
+  display: none;
+}
+
+.lightbox__page {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: rgba(244, 240, 232, 0.75);
+  min-width: 4.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lightbox__icon {
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--paper);
+  background: transparent;
+  border: 1px solid rgba(244, 240, 232, 0.4);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.lightbox__icon:hover {
+  background: rgba(244, 240, 232, 0.12);
+}
+
+.lightbox__icon:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .lightbox__actions {
   display: flex;
   gap: 0.6rem;
   align-items: center;
+  flex: 1;
+  justify-content: flex-end;
 }
 
 .lightbox__btn {
@@ -439,6 +489,14 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 240, 232, 0.25) transparent;
+}
+
+/* Darker, slightly vignetted backdrop for the document reader. */
+.lightbox__stage--pdf {
+  background: radial-gradient(120% 80% at 50% -10%, #2c2823 0%, #14110e 70%);
+  scroll-behavior: smooth;
 }
 
 .lightbox__stage img {
@@ -454,6 +512,64 @@ body {
   border: 0;
   background: #fff;
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+.lightbox__loading {
+  align-self: center;
+  margin: auto;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: rgba(244, 240, 232, 0.6);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- PDF reader ---------- */
+.pdfdoc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  width: 100%;
+}
+
+.pdfpage {
+  width: var(--page-width, min(100%, 800px));
+  max-width: 100%;
+  background: var(--paper);
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 28px 60px -30px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Faint shimmer while a page's canvas is still rendering. */
+.pdfpage:not([data-rendered]) {
+  background-image: linear-gradient(
+    100deg,
+    var(--paper) 30%,
+    var(--paper-deep) 50%,
+    var(--paper) 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.pdfpage__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 @media (max-width: 640px) {
