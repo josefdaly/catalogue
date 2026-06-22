@@ -75,9 +75,12 @@ export async function scanCatalogue(rootDir, { log = false } = {}) {
     const st = await stat(abs);
     const overrides = meta.items?.[relPosix] ?? meta.items?.[basename(rel)] ?? {};
 
-    // Top-level folder becomes the section heading; root-level files have none.
+    // The full folder path becomes the section heading (breadcrumb), so an
+    // arbitrarily deep tree is reflected faithfully. Root-level files have none.
     const parts = relPosix.split("/");
-    const section = parts.length > 1 ? prettify(parts[0]) : "";
+    const dirParts = parts.slice(0, -1);
+    const section = dirParts.map(prettify).join(" / ");
+    const depth = dirParts.length;
 
     let text = "";
     if (isPdf) {
@@ -101,6 +104,7 @@ export async function scanCatalogue(rootDir, { log = false } = {}) {
       url: "/catalogue/" + parts.map(encodeURIComponent).join("/"),
       title: overrides.title ?? prettify(basename(rel, ext)),
       section: overrides.section ?? section,
+      depth,
       author: overrides.author ?? "",
       year: overrides.year ?? "",
       blurb: overrides.blurb ?? "",

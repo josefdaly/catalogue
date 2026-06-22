@@ -2,7 +2,7 @@ services:
   catalogue:
     build: .
     ports:
-      - "8080:8080"
+      - "8420:8420"
     volumes:
       # Mount your catalogue content read-only. Point the host path at any
       # directory of PDFs/images (subfolders become sections).

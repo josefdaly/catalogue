@@ -156,6 +156,34 @@ body {
   font-size: clamp(1.5rem, 4vw, 2.4rem);
   letter-spacing: -0.01em;
   margin: 0;
+  color: var(--muted);
+}
+
+/* The leaf folder is emphasised; ancestor crumbs stay muted. */
+.section__title span {
+  color: var(--ink);
+}
+
+.section__title i {
+  font-style: normal;
+  color: var(--hair);
+  margin: 0 0.1em;
+}
+
+/* Nested sections read as a quieter sub-heading. */
+.section[data-depth="2"] .section__title {
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+}
+
+.section[data-depth="3"] .section__title,
+.section[data-depth="4"] .section__title {
+  font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+}
+
+.section[data-depth="2"],
+.section[data-depth="3"],
+.section[data-depth="4"] {
+  border-bottom-color: var(--hair);
 }
 
 .section__count {

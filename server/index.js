@@ -9,7 +9,7 @@ import { scanCatalogue } from "./scan.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 
-const PORT = Number(process.env.PORT) || 8080;
+const PORT = Number(process.env.PORT) || 8420;
 const CATALOGUE_DIR = process.env.CATALOGUE_DIR ? resolve(process.env.CATALOGUE_DIR) : join(ROOT, "data");
 const DIST_DIR = join(ROOT, "dist");
 const SCAN_INTERVAL = Number(process.env.SCAN_INTERVAL_SECONDS) || 0;

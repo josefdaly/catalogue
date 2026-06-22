@@ -25,7 +25,7 @@ document's first page in the browser via `pdf.js`. Subfolders become titled sect
 
 ```bash
 # Point the volume at your content (edit docker-compose.yml or use -v).
-docker compose up --build -d           # → http://localhost:8080
+docker compose up --build -d           # → http://localhost:8420
 ```
 
 `docker-compose.yml` mounts `./data:/data:ro`. Change the host path to wherever your
@@ -36,14 +36,14 @@ Without Compose:
 
 ```bash
 docker build -t catalogue .
-docker run -p 8080:8080 -v /path/to/files:/data:ro catalogue
+docker run -p 8420:8420 -v /path/to/files:/data:ro catalogue
 ```
 
 ## Local development
 
 ```bash
 npm install
-npm run dev      # server (8080, scanning ./data) + Vite (5180, proxying to it)
+npm run dev      # server (8420, scanning ./data) + Vite (5180, proxying to it)
                  # → open http://localhost:5180
 ```
 
@@ -84,7 +84,7 @@ blurbs, sections, and ordering. Keys are the file's path relative to the volume 
 | Var | Default | Purpose |
 |-----|---------|---------|
 | `CATALOGUE_DIR` | `/data` (Docker) / `./data` (dev) | Directory to scan and serve |
-| `PORT` | `8080` | HTTP port |
+| `PORT` | `8420` | HTTP port |
 | `SCAN_INTERVAL_SECONDS` | `0` | Re-scan the volume every N seconds (`0` = once at startup) |
 
 ## API

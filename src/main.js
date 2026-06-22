@@ -112,13 +112,23 @@ function renderGallery() {
   let index = 0;
   for (const [section, members] of groups) {
     if (hasSections && section) {
+      const depth = members[0].depth || 1;
+      // Render the folder path as a breadcrumb, with the leaf folder emphasised.
+      const crumbs = section
+        .split(" / ")
+        .map((c, i, a) => (i === a.length - 1 ? `<span>${c}</span>` : `${c} <i>/</i> `))
+        .join("");
       const header = document.createElement("div");
       header.className = "section";
-      header.innerHTML = `<h2 class="section__title">${section}</h2><span class="section__count">${members.length}</span>`;
+      header.dataset.depth = depth;
+      header.style.marginLeft = `${Math.min(depth - 1, 4) * 1.5}rem`;
+      header.innerHTML = `<h2 class="section__title">${crumbs}</h2><span class="section__count">${members.length}</span>`;
       gallery.append(header);
     }
     const grid = document.createElement("div");
     grid.className = "gallery__grid";
+    const depth = members[0].depth || 0;
+    if (hasSections && section) grid.style.marginLeft = `${Math.min(depth - 1, 4) * 1.5}rem`;
     members.forEach((item) => grid.append(makeCard(item, index++)));
     gallery.append(grid);
   }
