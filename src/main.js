@@ -8,6 +8,7 @@ let manifest = { count: 0, items: [] };
 const state = {
   filter: "all", // all | pdf | image
   query: "",
+  expanded: new Set(), // section keys the user has opened (sections are collapsed by default)
 };
 
 function byline(item) {
@@ -53,7 +54,7 @@ function makeCard(item, index) {
   card.innerHTML = `
     <div class="card__frame">
       <span class="card__badge">${item.type}</span>
-      <img class="card__media card__media--loading" alt="${item.title}" />
+      <img class="card__media card__media--loading" loading="lazy" alt="${item.title}" />
     </div>
     <div class="card__meta">
       <h3 class="card__title">${item.title}</h3>
@@ -109,28 +110,62 @@ function renderGallery() {
   }
   const hasSections = [...groups.keys()].some((k) => k);
 
-  let index = 0;
   for (const [section, members] of groups) {
-    if (hasSections && section) {
-      const depth = members[0].depth || 1;
-      // Render the folder path as a breadcrumb, with the leaf folder emphasised.
-      const crumbs = section
-        .split(" / ")
-        .map((c, i, a) => (i === a.length - 1 ? `<span>${c}</span>` : `${c} <i>/</i> `))
-        .join("");
-      const header = document.createElement("div");
-      header.className = "section";
-      header.dataset.depth = depth;
-      header.style.marginLeft = `${Math.min(depth - 1, 4) * 1.5}rem`;
-      header.innerHTML = `<h2 class="section__title">${crumbs}</h2><span class="section__count">${members.length}</span>`;
-      gallery.append(header);
+    // Fill a grid with the section's cards. Done lazily so collapsed sections
+    // don't fetch/parse their (potentially heavy) PDF covers until opened.
+    const fillGrid = (grid) => {
+      if (grid.dataset.filled) return;
+      grid.dataset.filled = "1";
+      members.forEach((item, i) => grid.append(makeCard(item, i)));
+    };
+
+    // Root-level items (no section) render as a plain grid, never collapsible.
+    if (!hasSections || !section) {
+      const grid = document.createElement("div");
+      grid.className = "gallery__grid";
+      fillGrid(grid);
+      gallery.append(grid);
+      continue;
     }
+
+    const depth = members[0].depth || 1;
+    // Render the folder path as a breadcrumb, with the leaf folder emphasised.
+    const crumbs = section
+      .split(" / ")
+      .map((c, i, a) => (i === a.length - 1 ? `<span>${c}</span>` : `${c} <i>/</i> `))
+      .join("");
+
+    // Collapsed by default; a section is shown open while searching, or once the user opens it.
+    const open = Boolean(state.query) || state.expanded.has(section);
+
+    const group = document.createElement("details");
+    group.className = "section-group";
+    group.dataset.depth = depth;
+    group.open = open;
+    group.style.marginLeft = `${Math.min(depth - 1, 4) * 1.5}rem`;
+
+    const summary = document.createElement("summary");
+    summary.className = "section";
+    summary.innerHTML =
+      `<span class="section__caret" aria-hidden="true"></span>` +
+      `<span class="section__title">${crumbs}</span>` +
+      `<span class="section__count">${members.length}</span>`;
+    group.append(summary);
+
     const grid = document.createElement("div");
     grid.className = "gallery__grid";
-    const depth = members[0].depth || 0;
-    if (hasSections && section) grid.style.marginLeft = `${Math.min(depth - 1, 4) * 1.5}rem`;
-    members.forEach((item) => grid.append(makeCard(item, index++)));
-    gallery.append(grid);
+    if (open) fillGrid(grid);
+    group.append(grid);
+
+    group.addEventListener("toggle", () => {
+      if (group.open) fillGrid(grid); // build cards on first open
+      // Persist the user's choice, but not the temporary search auto-open.
+      if (state.query) return;
+      if (group.open) state.expanded.add(section);
+      else state.expanded.delete(section);
+    });
+
+    gallery.append(group);
   }
 }
 
@@ -156,7 +191,10 @@ function app() {
         <button class="chip" data-filter="pdf" aria-pressed="false">Documents</button>
         <button class="chip" data-filter="image" aria-pressed="false">Images</button>
       </div>
-      <input class="controls__search" type="search" placeholder="Search titles &amp; inside documents…" aria-label="Search" />
+      <div class="controls__right">
+        <button class="chip chip--ghost" data-toggle-all hidden>Expand all</button>
+        <input class="controls__search" type="search" placeholder="Search titles &amp; inside documents…" aria-label="Search" />
+      </div>
     </nav>
 
     <main class="gallery"></main>
@@ -184,6 +222,17 @@ function app() {
       state.query = search.value.trim();
       renderGallery();
     }, 120);
+  });
+
+  // All section keys present in the catalogue (folders that can be collapsed).
+  const allSections = [...new Set(manifest.items.map((i) => i.section).filter(Boolean))];
+  const toggleAll = root.querySelector("[data-toggle-all]");
+  toggleAll.hidden = allSections.length === 0;
+  toggleAll.addEventListener("click", () => {
+    const expandAll = state.expanded.size < allSections.length;
+    state.expanded = new Set(expandAll ? allSections : []);
+    toggleAll.textContent = expandAll ? "Collapse all" : "Expand all";
+    renderGallery();
   });
 
   renderGallery();
